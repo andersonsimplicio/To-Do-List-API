@@ -1,5 +1,7 @@
 package com.andersonsimplicio.todolist.task;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,12 +22,34 @@ public class TaskController {
     private ITaskRepository taskrepository;
 
     @PostMapping("/")
-    public TaskModel create(@RequestBody TaskModel taskModel, HttpServletRequest request) {
-        
+    public ResponseEntity create(@RequestBody TaskModel taskModel, HttpServletRequest request) {
+        System.out.println("Chegou Controller: "+request.getAttribute("idUser"));
+        var idUser = request.getAttribute("idUser");
+        taskModel.setIdUser((UUID)idUser); 
+        var currentDate = LocalDateTime.now();
+
+        if(currentDate.isAfter(taskModel.getStartAt())||currentDate.isAfter(taskModel.getEndAt()) ){
+
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body("Data inicio ou termino devem ser maior que a data atual");
+        }
+        //Data incio após data de Término
+         if(taskModel.getStartAt().isAfter(taskModel.getEndAt())){
+
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body("Data inicio ou termino devem ser maior que a data atual");
+        }
+
         var task = this.taskrepository.save(taskModel);
 
-        return task;
+        return ResponseEntity.status(HttpStatus.OK).body(task);
     
+    }
+
+    @GetMapping("/")
+    public List<TaskModel> list(HttpServletRequest request){
+        var idUser = request.getAttribute("idUser");
+        return this.taskrepository.findByIdUser((UUID)idUser);
     }
        
 }

@@ -46,7 +46,10 @@ public class FilterTaskAuth extends  OncePerRequestFilter{
               //Validar Senha
               var passwordVerify = BCrypt.verifyer().verify(password.toCharArray(),user.getPassword()); 
               if(passwordVerify.verified){
-                    filterChain.doFilter(request, response);
+
+                request.setAttribute("idUser", user.getId());
+                
+                filterChain.doFilter(request, response);
               }else{
                 response.sendError(401,"Quem é vc?");
               }
