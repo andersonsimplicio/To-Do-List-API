@@ -14,7 +14,7 @@ Content-Type: application/json
 Authorization: Basic anderson:123
 
 {
-  "title": "Estudar Spring Boot",
+  "title": "Estudar Spring Boot 3",
   "description": "Criar endpoints de tarefas",
   "priority": "ALTA",
   "startAt":"2027-12-01T00:01:00",
